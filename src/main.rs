@@ -1,31 +1,37 @@
-use raylib::{ffi::{CSSPalette, RaylibPalette}, prelude::*};
+use raylib::{ffi::{CSSPalette, CheckCollisionRecs}, prelude::*};
 
-fn move_player(rl: &RaylibHandle, speed: &f32) -> Vector2 {
-    let mut direction = Vector2 {x: 0.0, y: 0.0};
+const GRAVITY: f32 = 10.0;
 
-    direction.x = 0.0;
-    direction.y = 0.0;
+//-------------------
+// ENTITIES DECLARATION
+//-------------------
 
-    if rl.is_key_down(KeyboardKey::KEY_SPACE) {
-        direction.y = 1.0;
-    }
-    if rl.is_key_down(KeyboardKey::KEY_A) {
-        direction.x = -1.0;
-    }
-    if rl.is_key_down(KeyboardKey::KEY_S) {
-        direction.y = -1.0;
-    }
-    if rl.is_key_down(KeyboardKey::KEY_D) {
-        direction.x = 1.0;
-    }
-
-    if direction.length() > 0.0 { direction = direction.normalize(); }
-    
-    direction.x *= *speed;
-    direction.y *= *speed;
-
-    return direction;
+struct Player {
+    pos_x: f32,
+    pos_y: f32,
+    health: i32, 
+    speed: f32,
 }
+
+impl Player {
+    fn new() -> Self {
+        Self {
+            pos_x: 100.0,
+            pos_y: 700.0,
+            health: 100,
+            speed: 200.0,
+        }
+    }
+
+    fn jump(&mut self) {
+        self.pos_y -= 20.0;
+    }
+
+    fn take_damage(&mut self, damage: &i32) {
+        self.health -= damage;
+    }
+}
+
 
 fn main() {
     let (mut rl, thread) = raylib::init()
@@ -34,14 +40,17 @@ fn main() {
         .build();
 
     //-------------------
-    // VARIABLES
+    // ENTITIES
     //-------------------
 
-    let mut player_pos = Vector2 {x: 640.0, y: 360.0};
-    let player_spd = 500.0;
+    let mut player = Player::new();
 
-    let ground_pos = Vector2 {x: 0.0, y:700.0};
-
+    //-------------------
+    // VARIABLES
+    //-------------------
+    
+    
+   
     //-------------------
     // MAIN LOOP
     //-------------------
@@ -52,33 +61,41 @@ fn main() {
 
         let delta_time = rl.get_frame_time();
 
+        //-------------------
+        // UPDATES
+        //-------------------
+
+        if player.pos_y < 700.0 {
+            player.pos_y += GRAVITY;
+        }
+
         // MOV
         
-        let normalized = move_player(&rl, &player_spd);
-
-        
-        if player_pos.y < 700.0 {
-            player_pos.y += 10.0;
-            player_pos.y -= normalized.y * delta_time;
+       
+        if rl.is_key_down(KeyboardKey::KEY_SPACE) {
+            player.jump();
         }
-        player_pos.x += normalized.x * delta_time;
 
+        //-------------------
+        // DRAW
+        //-------------------
+ 
         let mut d = rl.begin_drawing(&thread);
         d.clear_background(Color::SKYBLUE);
-        
+         
         d.draw_rectangle(
-            ground_pos.x as i32,
-            ground_pos.y as i32,
-            1280,
-            300,
+            player.pos_x as i32,
+            player.pos_y as i32,
+            20,
+            20,
             Color::RED
         );
 
-        d.draw_circle_v(
-            Vector2 {x:player_pos.x, y:player_pos.y},
-            20.0,
-            Color::BLACK,
-        );
+        //-------------------
+        // DEBUG
+        //-------------------
+
+        println!("x: {}, y: {}", player.pos_x, player.pos_y);
 
     };
         
