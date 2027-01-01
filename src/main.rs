@@ -9,6 +9,7 @@ const GRAVITY: f32 = 10.0;
 struct Player {
     pos_x: f32,
     pos_y: f32,
+    hitbox: Rectangle,
     health: i32, 
     speed: f32,
 }
@@ -30,6 +31,12 @@ impl Player {
     fn take_damage(&mut self, damage: &i32) {
         self.health -= damage;
     }
+}
+
+struct Obstacle {
+    pos_x: f32,
+    pos_y: f32,
+    hitbox: Rectangle,
 }
 
 
